@@ -1,83 +1,110 @@
+```html
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}{{ product.name }}{% endblock %}
+{% block title %}{{ product.name }} | Aura Jathi{% endblock %}
 
 {% block content %}
 
-<div class="container mt-4">
+<div class="container py-5">
 
-    <div class="row">
+    <div class="row g-5">
 
-        <div class="col-md-6">
+        <!-- Product Image -->
+        <div class="col-lg-6">
 
-            {% if product.image %}
-                <img src="{{ product.image.url }}" class="img-fluid rounded shadow">
-            {% else %}
-                <img src="https://via.placeholder.com/500x500?text=No+Image"
-                     class="img-fluid rounded shadow">
-            {% endif %}
+            <div class="card border-0 shadow rounded-4">
+
+                <img src="{{ product.image.url }}"
+                     class="img-fluid rounded-4"
+                     alt="{{ product.name }}">
+
+            </div>
 
         </div>
 
-        <div class="col-md-6">
+        <!-- Product Details -->
+        <div class="col-lg-6">
 
-            <h2>{{ product.name }}</h2>
+            <span class="badge bg-dark mb-3">
+                {{ product.brand }}
+            </span>
 
-            <h3 class="text-success">₹{{ product.price }}</h3>
+            <h2 class="fw-bold">
+                {{ product.name }}
+            </h2>
 
-            <p>{{ product.description }}</p>
+            <p class="text-muted">
+                {{ product.category }}
+            </p>
+
+            {% if product.discount_price %}
+
+                <h3 class="text-danger fw-bold">
+                    ₹{{ product.discount_price }}
+                </h3>
+
+                <h5 class="text-muted text-decoration-line-through">
+                    ₹{{ product.price }}
+                </h5>
+
+            {% else %}
+
+                <h3 class="fw-bold">
+                    ₹{{ product.price }}
+                </h3>
+
+            {% endif %}
 
             <hr>
 
-            <form method="post" action="{% url 'add_to_cart' product.id %}">
+            <p>
+                <strong>Size:</strong>
+                {{ product.size }}
+            </p>
 
-                {% csrf_token %}
+            <p>
+                <strong>Color:</strong>
+                {{ product.color }}
+            </p>
 
-                <h5>Choose Size</h5>
+            <p>
+                <strong>Stock:</strong>
 
-                {% for size in product.sizes.all %}
-                    <div class="form-check">
-                        <input
-                            class="form-check-input"
-                            type="radio"
-                            name="size"
-                            id="size{{ size.id }}"
-                            value="{{ size.id }}"
-                            required>
+                {% if product.available %}
+                    <span class="text-success">
+                        In Stock ({{ product.stock }})
+                    </span>
+                {% else %}
+                    <span class="text-danger">
+                        Out of Stock
+                    </span>
+                {% endif %}
+            </p>
 
-                        <label class="form-check-label" for="size{{ size.id }}">
-                            {{ size.name }}
-                        </label>
-                    </div>
-                {% endfor %}
+            <hr>
 
-                <br>
+            <p>
+                {{ product.description }}
+            </p>
 
-                <h5>Choose Color</h5>
+            <div class="d-grid gap-3 mt-4">
 
-                {% for color in product.colors.all %}
-                    <div class="form-check">
-                        <input
-                            class="form-check-input"
-                            type="radio"
-                            name="color"
-                            id="color{{ color.id }}"
-                            value="{{ color.id }}"
-                            required>
+                <a href="{% url 'add_to_cart' product.id %}"
+                   class="btn btn-dark btn-lg">
 
-                        <label class="form-check-label" for="color{{ color.id }}">
-                            {{ color.name }}
-                        </label>
-                    </div>
-                {% endfor %}
+                    Add to Cart
 
-                <br>
+                </a>
 
-                <button type="submit" class="btn btn-primary btn-lg">
-                    Add To Cart
-                </button>
+                <a href="{% url 'cart' %}"
+                   class="btn btn-warning btn-lg">
 
-            </form>
+                    Buy Now
+
+                </a>
+
+            </div>
 
         </div>
 
@@ -85,4 +112,51 @@
 
 </div>
 
+<!-- Related Products -->
+
+<section class="container py-5">
+
+    <h3 class="mb-4">
+        You May Also Like
+    </h3>
+
+    <div class="row">
+
+        {% for item in related_products %}
+
+        <div class="col-6 col-md-3 mb-4">
+
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                <a href="{% url 'product_detail' item.id %}">
+
+                    <img src="{{ item.image.url }}"
+                         class="card-img-top"
+                         alt="{{ item.name }}">
+
+                </a>
+
+                <div class="card-body">
+
+                    <h6>
+                        {{ item.name }}
+                    </h6>
+
+                    <p class="fw-bold mb-0">
+                        ₹{{ item.price }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
 {% endblock %}
+```
