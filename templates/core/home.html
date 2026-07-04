@@ -5,6 +5,13 @@
 
 {% block content %}
 
+<!-- Success Message -->
+<div class="container mt-3">
+    <div id="cart-message" class="alert alert-success text-center shadow" style="display:none;">
+        ✅ Product added to cart successfully!
+    </div>
+</div>
+
 <!-- Hero -->
 <section class="container py-5">
 
@@ -59,9 +66,17 @@
 
                 <a href="{% url 'product_detail' product.id %}">
 
-                    <img src="{{ product.image.url }}"
-                         class="card-img-top"
-                         style="height:260px;object-fit:cover;">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}"
+                             class="card-img-top"
+                             style="height:260px;object-fit:cover;"
+                             alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{% static 'images/no-image.png' %}"
+                             class="card-img-top"
+                             style="height:260px;object-fit:cover;"
+                             alt="No Image">
+                    {% endif %}
 
                 </a>
 
@@ -79,10 +94,11 @@
                         ₹{{ product.price }}
                     </h5>
 
-                  <button class="btn btn-dark w-100 add-to-cart-btn"
-        data-product-id="{{ product.id }}">
-    Add to Cart
-</button>
+                    <button
+                        class="btn btn-dark w-100 add-to-cart-btn"
+                        data-product-id="{{ product.id }}">
+                        🛒 Add to Cart
+                    </button>
 
                 </div>
 
@@ -93,9 +109,7 @@
         {% empty %}
 
         <div class="col-12 text-center">
-
             <h4>No Products Found</h4>
-
         </div>
 
         {% endfor %}
@@ -120,5 +134,41 @@
     </a>
 
 </section>
+
+<script>
+
+document.querySelectorAll(".add-to-cart-btn").forEach(function(button){
+
+    button.addEventListener("click",function(){
+
+        let productId=this.dataset.productId;
+
+        fetch("/add/"+productId+"/")
+
+        .then(response=>response.json())
+
+        .then(data=>{
+
+            if(data.success){
+
+                let msg=document.getElementById("cart-message");
+
+                msg.style.display="block";
+
+                setTimeout(function(){
+
+                    msg.style.display="none";
+
+                },2000);
+
+            }
+
+        });
+
+    });
+
+});
+
+</script>
 
 {% endblock %}

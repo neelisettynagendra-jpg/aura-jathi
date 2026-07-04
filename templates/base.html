@@ -17,7 +17,7 @@
 
 <body class="bg-light">
 
-<!-- Premium Navbar -->
+<!-- Navbar -->
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-black shadow sticky-top">
 
@@ -35,7 +35,7 @@
 
             <!-- Search -->
 
-            <a href="/" class="btn btn-outline-light rounded-circle px-3">
+            <a href="/#products" class="btn btn-outline-light rounded-circle px-3">
                 🔍
             </a>
 
@@ -47,7 +47,7 @@
 
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
 
-                    {{ cart_count }}
+                    {{ cart_count|default:0 }}
 
                 </span>
 
@@ -55,11 +55,19 @@
 
             <!-- Profile -->
 
-            <a href="/admin/" class="btn btn-outline-light rounded-circle px-3">
+            {% if user.is_authenticated %}
 
-                👤
+                <a href="{% url 'logout' %}" class="btn btn-outline-light">
+                    Logout
+                </a>
 
-            </a>
+            {% else %}
+
+                <a href="{% url 'login' %}" class="btn btn-outline-light">
+                    Login
+                </a>
+
+            {% endif %}
 
         </div>
 
@@ -67,22 +75,25 @@
 
 </nav>
 
+<!-- Messages -->
+
 {% if messages %}
 
 <div class="container mt-3">
 
     {% for message in messages %}
 
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
 
-        {{ message }}
+            {{ message }}
 
-        <button type="button"
+            <button
+                type="button"
                 class="btn-close"
                 data-bs-dismiss="alert">
-        </button>
+            </button>
 
-    </div>
+        </div>
 
     {% endfor %}
 
@@ -92,7 +103,6 @@
 
 {% block content %}
 {% endblock %}
-
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 

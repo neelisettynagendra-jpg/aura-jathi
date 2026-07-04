@@ -9,7 +9,8 @@ DEBUG = True
 ALLOWED_HOSTS = ["*"]
 
 
-# Applications
+# ---------------- Applications ----------------
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -22,9 +23,11 @@ INSTALLED_APPS = [
 ]
 
 
-# Middleware
+# ---------------- Middleware ----------------
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -38,6 +41,8 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "aura_jathi.urls"
 
+
+# ---------------- Templates ----------------
 
 TEMPLATES = [
     {
@@ -64,7 +69,8 @@ TEMPLATES = [
 WSGI_APPLICATION = "aura_jathi.wsgi.application"
 
 
-# Database
+# ---------------- Database ----------------
+
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -73,8 +79,12 @@ DATABASES = {
 }
 
 
+# ---------------- Password ----------------
+
 AUTH_PASSWORD_VALIDATORS = []
 
+
+# ---------------- Language ----------------
 
 LANGUAGE_CODE = "en-us"
 
@@ -85,7 +95,8 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static Files
+# ---------------- Static ----------------
+
 STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
@@ -97,9 +108,16 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 
-# Media Files
+# ---------------- Media ----------------
+
 MEDIA_URL = "/media/"
+
 MEDIA_ROOT = BASE_DIR / "media"
+
+
+# Serve uploaded images during development
+if DEBUG:
+    from django.conf.urls.static import static
 
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
