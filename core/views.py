@@ -1,4 +1,7 @@
+from urllib import request
+
 from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
 from .models import Product
 
 
@@ -39,8 +42,9 @@ def add_to_cart(request, product_id):
         cart[product_id] = 1
 
     request.session['cart'] = cart
+    messages.success(request, "Product added to cart successfully!")
 
-    return redirect('cart')
+    return redirect(request.META.get('HTTP_REFERER', '/'))
 
 
 # CART PAGE

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Aura Jathi{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="container py-5">
+
+    <div class="bg-dark text-white rounded-4 text-center p-5 shadow">
+
+        <h1 class="display-4 fw-bold">
+            WEAR YOUR ATTITUDE
+        </h1>
+
+        <p class="lead mt-3">
+            Premium Custom Printed T-Shirts
+        </p>
+
+        <a href="#products" class="btn btn-light btn-lg mt-3">
+            Shop Now
+        </a>
+
+    </div>
+
+</section>
+
+<!-- Search -->
+<section class="container mb-4">
+
+    <form method="GET">
+
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            class="form-control form-control-lg"
+            placeholder="🔍 Search T-Shirts">
+
+    </form>
+
+</section>
+
+<!-- Products -->
+<section class="container" id="products">
+
+    <h2 class="mb-4">
+        🔥 New Arrivals
+    </h2>
+
+    <div class="row">
+
+        {% for product in products %}
+
+        <div class="col-6 col-md-4 col-lg-3 mb-4">
+
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+
+                <a href="{% url 'product_detail' product.id %}">
+
+                    <img src="{{ product.image.url }}"
+                         class="card-img-top"
+                         style="height:260px;object-fit:cover;">
+
+                </a>
+
+                <div class="card-body">
+
+                    <h6 class="fw-bold">
+                        {{ product.name }}
+                    </h6>
+
+                    <p class="text-muted mb-1">
+                        {{ product.size }} | {{ product.color }}
+                    </p>
+
+                    <h5 class="fw-bold">
+                        ₹{{ product.price }}
+                    </h5>
+
+                    <a href="{% url 'add_to_cart' product.id %}"
+                       class="btn btn-dark w-100">
+
+                        Add to Cart
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12 text-center">
+
+            <h4>No Products Found</h4>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- Footer -->
+<section class="container py-5 text-center">
+
+    <h3>
+        Need Your Own Design?
+    </h3>
+
+    <p>
+        Contact us on WhatsApp.
+    </p>
+
+    <a href="#" class="btn btn-success">
+        WhatsApp Us
+    </a>
+
+</section>
+
+{% endblock %}
