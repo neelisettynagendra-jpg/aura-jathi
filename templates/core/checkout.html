@@ -4,7 +4,6 @@
 <title>Checkout | Aura Jathi</title>
 
 <style>
-
 body{
     font-family:Arial;
     background:#f5f5f5;
@@ -47,6 +46,7 @@ input, textarea{
     border:none;
     border-radius:10px;
     font-size:16px;
+    cursor:pointer;
 }
 
 </style>
@@ -59,13 +59,17 @@ input, textarea{
 
 <h2>Checkout</h2>
 
+<form action="{% url 'place_order' %}" method="POST">
+
+{% csrf_token %}
+
 <div class="box">
 
 <h3>Delivery Address</h3>
 
-<input type="text" placeholder="Full Name">
-<textarea placeholder="Full Address"></textarea>
-<input type="text" placeholder="Phone Number">
+<input type="text" name="name" placeholder="Full Name" required>
+<textarea name="address" placeholder="Full Address" required></textarea>
+<input type="text" name="phone" placeholder="Phone Number" required>
 
 </div>
 
@@ -88,11 +92,13 @@ input, textarea{
 
 <div class="box">
 
-<button class="btn">
+<button class="btn" type="submit">
 Place Order
 </button>
 
 </div>
+
+</form>
 
 </div>
 
