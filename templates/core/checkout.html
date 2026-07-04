@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
+
 <title>Checkout | Aura Jathi</title>
 
 <style>
+
 body{
-    font-family:Arial;
+    font-family:Arial, sans-serif;
     background:#f5f5f5;
     margin:0;
 }
@@ -13,40 +15,59 @@ body{
 .container{
     max-width:900px;
     margin:auto;
-    padding:15px;
+    padding:20px;
 }
 
 .box{
     background:#fff;
-    padding:15px;
+    padding:20px;
     border-radius:12px;
-    margin-bottom:15px;
+    margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 
-input, textarea{
+h2,h3{
+    margin-top:0;
+}
+
+input,
+textarea,
+select{
     width:100%;
-    padding:10px;
+    padding:12px;
     margin-top:8px;
-    margin-bottom:12px;
+    margin-bottom:15px;
     border:1px solid #ddd;
     border-radius:8px;
+    font-size:15px;
+    box-sizing:border-box;
 }
 
 .product{
     display:flex;
     justify-content:space-between;
-    margin-bottom:8px;
+    margin-bottom:10px;
+}
+
+.total{
+    font-size:22px;
+    font-weight:bold;
+    color:#000;
 }
 
 .btn{
     width:100%;
-    padding:12px;
+    padding:15px;
     background:black;
     color:white;
     border:none;
     border-radius:10px;
-    font-size:16px;
+    font-size:17px;
     cursor:pointer;
+}
+
+.btn:hover{
+    opacity:.9;
 }
 
 </style>
@@ -65,11 +86,25 @@ input, textarea{
 
 <div class="box">
 
-<h3>Delivery Address</h3>
+<h3>Delivery Details</h3>
 
-<input type="text" name="name" placeholder="Full Name" required>
-<textarea name="address" placeholder="Full Address" required></textarea>
-<input type="text" name="phone" placeholder="Phone Number" required>
+<input
+type="text"
+name="name"
+placeholder="Full Name"
+required>
+
+<input
+type="text"
+name="phone"
+placeholder="Phone Number"
+required>
+
+<textarea
+name="address"
+rows="4"
+placeholder="Full Address"
+required></textarea>
 
 </div>
 
@@ -78,25 +113,36 @@ input, textarea{
 <h3>Order Summary</h3>
 
 {% for p in products %}
+
 <div class="product">
-<span>{{ p.name }} (x{{ p.qty }})</span>
+<span>{{ p.name }} × {{ p.qty }}</span>
 <span>₹{{ p.subtotal }}</span>
 </div>
+
 {% endfor %}
 
 <hr>
 
-<h3>Total: ₹{{ total }}</h3>
+<div class="total">
+Total : ₹{{ total }}
+</div>
 
 </div>
 
 <div class="box">
 
-<button class="btn" type="submit">
-Place Order
-</button>
+<h3>Payment Method</h3>
+
+<select name="payment_method" required>
+    <option value="COD">Cash On Delivery</option>
+    <option value="Online">Online Payment (Coming Soon)</option>
+</select>
 
 </div>
+
+<button type="submit" class="btn">
+Place Order
+</button>
 
 </form>
 

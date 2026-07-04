@@ -12,33 +12,26 @@
         <!-- Product Image -->
         <div class="col-lg-6">
 
+            {% if product.image %}
             <img src="{{ product.image.url }}"
                  class="img-fluid rounded-4 shadow"
                  alt="{{ product.name }}">
+            {% else %}
+            <img src="{% static 'images/no-image.png' %}"
+                 class="img-fluid rounded-4 shadow"
+                 alt="No Image">
+            {% endif %}
 
         </div>
 
         <!-- Product Info -->
         <div class="col-lg-6">
 
-            <h2 class="fw-bold">
-                {{ product.name }}
-            </h2>
+            <h2 class="fw-bold">{{ product.name }}</h2>
+
             <div class="d-flex align-items-center mb-3">
-
-    <span class="text-warning fs-5">
-        ★★★★★
-    </span>
-
-    <span class="ms-2 text-muted">
-        4.9 (128 Reviews)
-    </span>
-
-</div>
-
-            <div class="mb-3 text-warning fs-5">
-                ★★★★★
-                <span class="text-dark fs-6">(4.9)</span>
+                <span class="text-warning fs-5">★★★★★</span>
+                <span class="ms-2 text-muted">4.9 (128 Reviews)</span>
             </div>
 
             <h3 class="fw-bold text-danger">
@@ -47,32 +40,44 @@
 
             <hr>
 
-           <h5 class="mt-4">Available Size</h5>
+            <h5 class="mt-4">Available Size</h5>
 
-<div class="size-box">
-
-    <button class="size-btn">S</button>
-    <button class="size-btn">M</button>
-    <button class="size-btn">L</button>
-    <button class="size-btn">XL</button>
-
-</div>
+            <div class="size-box mb-4">
+                <button class="size-btn">S</button>
+                <button class="size-btn">M</button>
+                <button class="size-btn">L</button>
+                <button class="size-btn">XL</button>
+            </div>
 
             <p>
                 <strong>Color:</strong>
                 {{ product.color }}
             </p>
+
             <h5 class="mt-4">Quantity</h5>
 
-<div class="qty-box">
+            <div class="d-flex align-items-center mb-4">
 
-    <button class="qty-btn">-</button>
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        onclick="decreaseQty()">
+                    -
+                </button>
 
-    <h4 class="m-0">1</h4>
+                <input type="number"
+                       id="qty"
+                       value="1"
+                       min="1"
+                       class="form-control text-center mx-2"
+                       style="width:80px;">
 
-    <button class="qty-btn">+</button>
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        onclick="increaseQty()">
+                    +
+                </button>
 
-</div>
+            </div>
 
             <p class="text-success fw-bold">
                 ✔ In Stock
@@ -80,21 +85,21 @@
 
             <div class="d-grid gap-3 mt-4">
 
-    <a href="{% url 'add_to_cart' product.id %}"
-       class="btn btn-dark btn-lg rounded-pill">
-        🛒 Add to Cart
-    </a>
+                <a href="{% url 'add_to_cart' product.id %}"
+                   class="btn btn-dark btn-lg rounded-pill">
+                    🛒 Add to Cart
+                </a>
 
-    <a href="{% url 'cart' %}"
-       class="btn btn-warning btn-lg rounded-pill">
-        ⚡ Buy Now
-    </a>
+                <a href="{% url 'checkout' %}"
+                   class="btn btn-warning btn-lg rounded-pill">
+                    ⚡ Buy Now
+                </a>
 
-    <button class="btn btn-outline-danger btn-lg rounded-pill">
-        ❤️ Add to Wishlist
-    </button>
+                <button class="btn btn-outline-danger btn-lg rounded-pill">
+                    ❤️ Add to Wishlist
+                </button>
 
-</div>
+            </div>
 
         </div>
 
@@ -104,9 +109,7 @@
 
 <section class="container py-5">
 
-    <h3 class="mb-4">
-        You May Also Like
-    </h3>
+    <h3 class="mb-4">You May Also Like</h3>
 
     <div class="row">
 
@@ -118,9 +121,15 @@
 
                 <a href="{% url 'product_detail' item.id %}">
 
+                    {% if item.image %}
                     <img src="{{ item.image.url }}"
                          class="product-img"
                          alt="{{ item.name }}">
+                    {% else %}
+                    <img src="{% static 'images/no-image.png' %}"
+                         class="product-img"
+                         alt="No Image">
+                    {% endif %}
 
                 </a>
 
@@ -143,5 +152,19 @@
     </div>
 
 </section>
+
+<script>
+function increaseQty() {
+    let qty = document.getElementById("qty");
+    qty.value = parseInt(qty.value) + 1;
+}
+
+function decreaseQty() {
+    let qty = document.getElementById("qty");
+    if (parseInt(qty.value) > 1) {
+        qty.value = parseInt(qty.value) - 1;
+    }
+}
+</script>
 
 {% endblock %}
