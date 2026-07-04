@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
 
 from .models import Product, Order, OrderItem
 
@@ -10,10 +11,10 @@ from .models import Product, Order, OrderItem
 def home(request):
     query = request.GET.get('q')
 
+    products = Product.objects.all().order_by('-created_at')
+
     if query:
-        products = Product.objects.filter(name__icontains=query).order_by('-created_at')
-    else:
-        products = Product.objects.all().order_by('-created_at')
+        products = products.filter(name__icontains=query)
 
     return render(request, 'core/home.html', {
         'products': products,
@@ -25,9 +26,7 @@ def home(request):
 def product_detail(request, product_id):
     product = get_object_or_404(Product, id=product_id)
 
-    related_products = Product.objects.exclude(
-        id=product.id
-    ).order_by('-created_at')[:4]
+    related_products = Product.objects.exclude(id=product.id)[:4]
 
     return render(request, "core/product_detail.html", {
         "product": product,
@@ -35,26 +34,29 @@ def product_detail(request, product_id):
     })
 
 
-# ---------------- CART ----------------
+# ---------------- ADD TO CART (FIXED AJAX) ----------------
 def add_to_cart(request, product_id):
     cart = request.session.get('cart', {})
-    product_id = str(product_id)
 
-    if product_id in cart:
-        cart[product_id] += 1
-    else:
-        cart[product_id] = 1
+    product_id = str(product_id)
+    cart[product_id] = cart.get(product_id, 0) + 1
 
     request.session['cart'] = cart
+    request.session.modified = True
+
+    cart_count = sum(cart.values())
 
     return JsonResponse({
         "success": True,
-        "message": "Product added to cart successfully!"
+        "message": "Added to cart",
+        "cart_count": cart_count
     })
 
 
+# ---------------- CART ----------------
 def cart(request):
     cart = request.session.get('cart', {})
+
     products = []
     total = 0
 
@@ -71,38 +73,44 @@ def cart(request):
     })
 
 
+# ---------------- QTY ----------------
 def increase_qty(request, product_id):
     cart = request.session.get('cart', {})
-    product_id = str(product_id)
+    pid = str(product_id)
 
-    if product_id in cart:
-        cart[product_id] += 1
+    cart[pid] = cart.get(pid, 0) + 1
 
     request.session['cart'] = cart
+    request.session.modified = True
+
     return redirect('cart')
 
 
 def decrease_qty(request, product_id):
     cart = request.session.get('cart', {})
-    product_id = str(product_id)
+    pid = str(product_id)
 
-    if product_id in cart:
-        cart[product_id] -= 1
-        if cart[product_id] <= 0:
-            del cart[product_id]
+    if pid in cart:
+        cart[pid] -= 1
+        if cart[pid] <= 0:
+            del cart[pid]
 
     request.session['cart'] = cart
+    request.session.modified = True
+
     return redirect('cart')
 
 
 def remove_from_cart(request, product_id):
     cart = request.session.get('cart', {})
-    product_id = str(product_id)
+    pid = str(product_id)
 
-    if product_id in cart:
-        del cart[product_id]
+    if pid in cart:
+        del cart[pid]
 
     request.session['cart'] = cart
+    request.session.modified = True
+
     return redirect('cart')
 
 
@@ -110,6 +118,7 @@ def remove_from_cart(request, product_id):
 @login_required
 def checkout(request):
     cart = request.session.get('cart', {})
+
     products = []
     total = 0
 
@@ -131,80 +140,82 @@ def checkout(request):
 def place_order(request):
     cart = request.session.get('cart', {})
 
+    if request.method != "POST":
+        return redirect('checkout')
+
     if not cart:
         return redirect('cart')
 
-    if request.method == "POST":
-        name = request.POST.get('name')
-        phone = request.POST.get('phone')
-        address = request.POST.get('address')
+    name = request.POST.get('name')
+    phone = request.POST.get('phone')
+    address = request.POST.get('address')
+    payment_method = request.POST.get('payment_method', 'COD')
 
-        order = Order.objects.create(
-            name=name,
-            phone=phone,
-            address=address,
-            total=0
+    order = Order.objects.create(
+        name=name,
+        phone=phone,
+        address=address,
+        payment_method=payment_method,
+        total=0
+    )
+
+    total = 0
+
+    for product_id, qty in cart.items():
+        product = get_object_or_404(Product, id=product_id)
+
+        OrderItem.objects.create(
+            order=order,
+            product_name=product.name,
+            price=product.price,
+            qty=qty
         )
 
-        total = 0
+        total += product.price * qty
 
-        for product_id, qty in cart.items():
-            product = get_object_or_404(Product, id=product_id)
+    order.total = total
+    order.save()
 
-            OrderItem.objects.create(
-                order=order,
-                product_name=product.name,
-                price=product.price,
-                qty=qty
-            )
+    request.session['cart'] = {}
+    request.session.modified = True
 
-            total += product.price * qty
-
-        order.total = total
-        order.save()
-
-        # clear cart
-        request.session['cart'] = {}
-
-        return render(request, 'core/order_success.html', {
-            'order': order
-        })
-
-    return redirect('checkout')
+    return render(request, 'core/order_success.html', {
+        'order': order
+    })
 
 
 # ---------------- ORDERS ----------------
 def order_list(request):
-    orders = Order.objects.all().order_by('-created_at')
-
     return render(request, 'core/orders.html', {
-        'orders': orders
+        'orders': Order.objects.all()
     })
 
 
 def order_detail(request, order_id):
     order = get_object_or_404(Order, id=order_id)
-    items = OrderItem.objects.filter(order=order)
 
     return render(request, 'core/order_detail.html', {
         'order': order,
-        'items': items
+        'items': order.items.all()
     })
 
+
+# ---------------- AUTH ----------------
 def login_view(request):
     if request.method == "POST":
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-
-        user = authenticate(request, username=username, password=password)
+        user = authenticate(
+            request,
+            username=request.POST.get('username'),
+            password=request.POST.get('password')
+        )
 
         if user:
             login(request, user)
             return redirect('home')
-        else:
-            return render(request, 'core/login.html', {
-                'error': 'Invalid credentials'
-            })
+
+        return render(request, 'core/login.html', {
+            'error': 'Invalid credentials'
+        })
 
     return render(request, 'core/login.html')
 
@@ -213,27 +224,19 @@ def logout_view(request):
     logout(request)
     return redirect('home')
 
-from django.contrib.auth.models import User
-
 
 def signup_view(request):
     if request.method == "POST":
+
         username = request.POST.get('username')
         password = request.POST.get('password')
 
-        # check if user exists
         if User.objects.filter(username=username).exists():
             return render(request, 'core/signup.html', {
                 'error': 'Username already exists'
             })
 
-        user = User.objects.create_user(
-            username=username,
-            password=password
-        )
-
-        user.save()
-
+        User.objects.create_user(username=username, password=password)
         return redirect('login')
 
     return render(request, 'core/signup.html')

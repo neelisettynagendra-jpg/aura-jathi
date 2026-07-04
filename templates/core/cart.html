@@ -1,211 +1,124 @@
+{% extends "base.html" %}
 {% load static %}
 
-<!DOCTYPE html>
-<html>
+{% block title %}Your Cart | Aura Jathi{% endblock %}
 
-<head>
+{% block content %}
 
-<title>Cart | Aura Jathi</title>
+<div class="container py-5">
 
-<style>
+    <h2 class="fw-bold mb-4">🛒 Your Cart</h2>
 
-body{
-    font-family:Arial;
-    background:#f5f5f5;
-    margin:0;
-}
+    {% if products %}
 
-.header{
-    background:#fff;
-    padding:15px;
-    font-size:20px;
-    font-weight:bold;
-    text-align:center;
-    position:sticky;
-    top:0;
-    box-shadow:0 2px 8px rgba(0,0,0,.1);
-}
+        {% for p in products %}
 
-.container{
-    max-width:900px;
-    margin:auto;
-    padding:15px;
-}
+        <div class="card mb-4 shadow-sm border-0">
 
-.cart-item{
-    background:#fff;
-    display:flex;
-    gap:15px;
-    padding:15px;
-    margin-bottom:15px;
-    border-radius:12px;
-    align-items:center;
-}
+            <div class="row g-0 align-items-center">
 
-.cart-item img{
-    width:100px;
-    height:100px;
-    object-fit:cover;
-    border-radius:10px;
-}
+                <div class="col-4 col-md-2">
 
-.details{
-    flex:1;
-}
+                    {% if p.image %}
+                        <img src="{{ p.image.url }}"
+                             class="img-fluid rounded-start"
+                             style="height:120px;width:100%;object-fit:cover;">
+                    {% else %}
+                        <img src="{% static 'images/no-image.png' %}"
+                             class="img-fluid rounded-start"
+                             style="height:120px;width:100%;object-fit:cover;">
+                    {% endif %}
 
-.title{
-    font-size:18px;
-    font-weight:bold;
-}
+                </div>
 
-.price{
-    margin-top:8px;
-    font-size:18px;
-    font-weight:bold;
-}
+                <div class="col-8 col-md-10">
 
-.qty{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-top:12px;
-}
+                    <div class="card-body">
 
-.qty a{
-    text-decoration:none;
-    background:#000;
-    color:#fff;
-    width:35px;
-    height:35px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border-radius:8px;
-    font-size:20px;
-}
+                        <h5 class="card-title">{{ p.name }}</h5>
 
-.remove{
-    display:inline-block;
-    margin-top:12px;
-    color:red;
-    text-decoration:none;
-    font-weight:bold;
-}
+                        <p class="mb-1">
+                            <strong>Price:</strong> ₹{{ p.price }}
+                        </p>
 
-.total-box{
-    background:#fff;
-    padding:20px;
-    margin-top:20px;
-    border-radius:12px;
-    box-shadow:0 2px 10px rgba(0,0,0,.08);
-}
+                        <div class="d-flex align-items-center my-3">
 
-.btn{
-    width:100%;
-    background:#000;
-    color:#fff;
-    padding:15px;
-    border:none;
-    border-radius:10px;
-    font-size:18px;
-    text-decoration:none;
-    display:block;
-    text-align:center;
-    margin-top:15px;
-}
+                            <a href="{% url 'decrease_qty' p.id %}"
+                               class="btn btn-outline-dark btn-sm">
+                                −
+                            </a>
 
-.empty{
-    text-align:center;
-    padding:80px 20px;
-}
+                            <span class="mx-3 fw-bold">
+                                {{ p.qty }}
+                            </span>
 
-.empty a{
-    text-decoration:none;
-    color:black;
-    font-weight:bold;
-}
+                            <a href="{% url 'increase_qty' p.id %}"
+                               class="btn btn-outline-dark btn-sm">
+                                +
+                            </a>
 
-</style>
+                        </div>
 
-</head>
+                        <p class="fw-bold">
+                            Subtotal: ₹{{ p.subtotal }}
+                        </p>
 
-<body>
+                        <a href="{% url 'remove_from_cart' p.id %}"
+                           class="btn btn-danger btn-sm">
+                            Remove
+                        </a>
 
-<div class="header">
-🛒 Your Cart
-</div>
+                    </div>
 
-<div class="container">
+                </div>
 
-{% if products %}
+            </div>
 
-{% for p in products %}
+        </div>
 
-<div class="cart-item">
+        {% endfor %}
 
-    {% if p.image %}
-        <img src="{{ p.image.url }}" alt="{{ p.name }}">
+        <div class="card shadow border-0">
+
+            <div class="card-body">
+
+                <h3>Total : ₹{{ total }}</h3>
+
+                <div class="d-grid gap-2 mt-4">
+
+                    <a href="{% url 'checkout' %}"
+                       class="btn btn-dark btn-lg">
+                        Proceed to Checkout
+                    </a>
+
+                    <a href="{% url 'home' %}"
+                       class="btn btn-outline-secondary">
+                        Continue Shopping
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
     {% else %}
-        <img src="{% static 'images/no-image.png' %}" alt="No Image">
+
+        <div class="text-center py-5">
+
+            <h3>Your Cart is Empty</h3>
+
+            <p>Add some products to continue shopping.</p>
+
+            <a href="{% url 'home' %}"
+               class="btn btn-dark">
+                Shop Now
+            </a>
+
+        </div>
+
     {% endif %}
 
-    <div class="details">
-
-        <div class="title">{{ p.name }}</div>
-
-        <div class="price">₹{{ p.price }}</div>
-
-        <div class="qty">
-
-            <a href="{% url 'decrease_qty' p.id %}">−</a>
-
-            <strong>{{ p.qty }}</strong>
-
-            <a href="{% url 'increase_qty' p.id %}">+</a>
-
-        </div>
-
-        <div style="margin-top:10px;">
-            Subtotal: <strong>₹{{ p.subtotal }}</strong>
-        </div>
-
-        <a class="remove" href="{% url 'remove_from_cart' p.id %}">
-            Remove
-        </a>
-
-    </div>
-
 </div>
 
-{% endfor %}
-
-<div class="total-box">
-
-    <h2>Total : ₹{{ total }}</h2>
-
-    <a href="{% url 'checkout' %}" class="btn">
-        Proceed to Checkout
-    </a>
-
-</div>
-
-{% else %}
-
-<div class="empty">
-
-    <h2>Your Cart is Empty</h2>
-
-    <br>
-
-    <a href="{% url 'home' %}">
-        ← Continue Shopping
-    </a>
-
-</div>
-
-{% endif %}
-
-</div>
-
-</body>
-</html>
+{% endblock %}

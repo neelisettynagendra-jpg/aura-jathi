@@ -1,16 +1,17 @@
 from pathlib import Path
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# ---------------- SECURITY ----------------
 SECRET_KEY = "django-insecure-change-this-later"
 
-DEBUG = True
+DEBUG = True  # later we will make False on Render
 
 ALLOWED_HOSTS = ["*"]
 
 
 # ---------------- Applications ----------------
-
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -18,16 +19,15 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-
     "core",
 ]
 
 
 # ---------------- Middleware ----------------
-
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
 
+    # WhiteNoise must be directly after SecurityMiddleware
     "whitenoise.middleware.WhiteNoiseMiddleware",
 
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -43,17 +43,13 @@ ROOT_URLCONF = "aura_jathi.urls"
 
 
 # ---------------- Templates ----------------
-
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-
         "DIRS": [
             BASE_DIR / "templates",
         ],
-
         "APP_DIRS": True,
-
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
@@ -70,7 +66,6 @@ WSGI_APPLICATION = "aura_jathi.wsgi.application"
 
 
 # ---------------- Database ----------------
-
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -79,24 +74,18 @@ DATABASES = {
 }
 
 
-# ---------------- Password ----------------
-
+# ---------------- Password Validation ----------------
 AUTH_PASSWORD_VALIDATORS = []
 
 
-# ---------------- Language ----------------
-
+# ---------------- Localization ----------------
 LANGUAGE_CODE = "en-us"
-
 TIME_ZONE = "Asia/Kolkata"
-
 USE_I18N = True
-
 USE_TZ = True
 
 
-# ---------------- Static ----------------
-
+# ---------------- STATIC FILES ----------------
 STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
@@ -105,19 +94,14 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# FIX: modern Django + WhiteNoise compatible
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 
-# ---------------- Media ----------------
-
+# ---------------- MEDIA FILES (IMPORTANT FIX) ----------------
 MEDIA_URL = "/media/"
-
 MEDIA_ROOT = BASE_DIR / "media"
 
 
-# Serve uploaded images during development
-if DEBUG:
-    from django.conf.urls.static import static
-
-
+# ---------------- DEFAULT ----------------
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
